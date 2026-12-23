@@ -33,3 +33,5 @@ ELEVATION_FACTORS: Final = {
 # Therms per sea-level CCF, used only until the PDF has been read once. The
 # published monthly values stayed within 1.005-1.029 through 2025 and 2026.
 DEFAULT_HEAT_CONTENT: Final = 1.01
+# How long to keep gas rates for pricing past usage: 3 years and some room.
+GAS_HISTORY: Final = timedelta(days=3 * 366 + 60)

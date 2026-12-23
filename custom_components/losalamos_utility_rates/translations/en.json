@@ -39,6 +39,14 @@
         "los_alamos": "Los Alamos",
         "white_rock": "White Rock"
       }
+    },
+    "commodity": {
+      "options": {
+        "electric": "Electric",
+        "gas": "Gas",
+        "water": "Water",
+        "sewer": "Sewer"
+      }
     }
   },
   "entity": {
@@ -64,6 +72,23 @@
     "rates_out_of_date": {
       "title": "Los Alamos utility rates are out of date",
       "description": "These rates could not be read from the county's website, or are no longer current: {sections}. The last known prices stay in use where there are any.\n\nThe website may be down, or its layout may have changed. Compare the prices with the county's page, and check for an update to this integration. The log has the details."
+    }
+  },
+  "services": {
+    "get_tariffs": {
+      "name": "Get tariffs",
+      "description": "Returns the residential tariffs with their effective dates, including past ones, in a format based on OpenEI's utility rates.",
+      "fields": {
+        "commodity": {
+          "name": "Utility",
+          "description": "Return only this utility's tariffs. Leave empty for all of them."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Los Alamos Utility Rates is not set up, or could not read any rates yet."
     }
   }
 }

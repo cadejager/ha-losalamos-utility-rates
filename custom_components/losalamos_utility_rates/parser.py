@@ -369,7 +369,8 @@ def parse_gas_schedule(text: str) -> list[Section]:
     periods = []
     for row in re.finditer(
         rf"^({'|'.join(MONTHS)})\s+(\d{{4}})\s+7A\b[^\d$]*(?:7E)?\s+(\d\.\d+)\s+"
-        rf"{_MONEY}\s+{_MONEY}\s+{_MONEY}\s+{_MONEY}",
+        # A fifth amount is the total with a surcharge that ended in February 2024.
+        rf"{_MONEY}\s+{_MONEY}\s+{_MONEY}\s+{_MONEY}(?![\d.]|[^\S\n]*\$)",
         text,
         re.I | re.M,
     ):
@@ -398,8 +399,8 @@ def parse_gas_schedule_pdf(content: bytes) -> list[Section]:
     from pypdf import PdfReader  # noqa: PLC0415 - slow import, run in the executor
 
     try:
-        # December's rate runs into January, when its page comes second.
-        pages = PdfReader(io.BytesIO(content)).pages[:2]
+        # Enough for GAS_HISTORY.
+        pages = PdfReader(io.BytesIO(content)).pages[:5]
         text = "\n".join(page.extract_text() for page in pages)
     except Exception as err:  # pypdf raises many kinds of error on bad files
         raise RateParseError(f"unreadable gas schedule PDF: {err}") from err
