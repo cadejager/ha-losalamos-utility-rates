@@ -94,3 +94,7 @@ uv pip install -r requirements_test.txt
 uv pip install -r requirements_test.txt -c .venv/lib/python3.14/site-packages/homeassistant/package_constraints.txt
 uv run --no-project pytest
 ```
+
+## License
+
+[GNU Affero General Public License v3.0](LICENSE)
