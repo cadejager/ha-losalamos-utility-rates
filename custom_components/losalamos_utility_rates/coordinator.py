@@ -1,7 +1,7 @@
 """Fetch the county's rates and keep the last good copy of each."""
 
 from dataclasses import asdict, dataclass, field
-from datetime import date, datetime, timedelta, tzinfo
+from datetime import date, datetime, tzinfo
 import logging
 from typing import Any
 
@@ -15,7 +15,12 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_INCLUDE_TAXES,
+    CONF_LOCATION,
+    DEFAULT_HEAT_CONTENT,
     DOMAIN,
+    ELEVATION_FACTORS,
+    GAS_HISTORY,
     GAS_SCHEDULE_URL,
     OUT_OF_DATE_AFTER,
     RATES_URL,
@@ -23,6 +28,7 @@ from .const import (
     UPDATE_INTERVAL,
 )
 from .parser import SECTION_NAMES, Section, parse_gas_schedule_pdf, parse_page
+from .tariff import History, Tariff, build_tariffs, record_rates
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -43,6 +49,8 @@ class RatesData:
     confirmed: dict[str, str] = field(default_factory=dict)
     # Gas periods by ISO start date. The next one can be published early.
     gas_periods: dict[str, Section] = field(default_factory=dict)
+    # Changes seen in each section, on top of KNOWN_HISTORY.
+    observed: dict[str, History] = field(default_factory=dict)
 
     def gas_period(self, today: date) -> Section | None:
         """Return the period for today, or failing that the latest before it."""
@@ -65,8 +73,8 @@ class RatesData:
         self.gas_periods[new["start"]] = new
 
     def drop_old_gas_periods(self, today: date) -> None:
-        """Forget periods that ended a while ago, but never the latest."""
-        cutoff = (today - timedelta(days=60)).isoformat()
+        """Forget periods too old to price usage with, but never the latest."""
+        cutoff = (today - GAS_HISTORY).isoformat()
         latest = max(self.gas_periods, default=None)
         self.gas_periods = {
             start: period
@@ -99,6 +107,18 @@ class RatesCoordinator(DataUpdateCoordinator[RatesData]):
         """Return the time in Los Alamos."""
         return dt_util.now(self._time_zone)
 
+    def tariffs(self, commodity: str) -> list[Tariff]:
+        """Return a utility's tariffs, past and present."""
+        options = self.config_entry.options
+        return build_tariffs(
+            commodity,
+            self.data.observed,
+            self.data.gas_periods,
+            include_taxes=options[CONF_INCLUDE_TAXES],
+            elevation_factor=ELEVATION_FACTORS[options[CONF_LOCATION]],
+            default_heat_content=DEFAULT_HEAT_CONTENT,
+        )
+
     async def async_load(self) -> None:
         """Load the rates saved before the last restart."""
         if stored := await self._store.async_load():
@@ -115,14 +135,20 @@ class RatesCoordinator(DataUpdateCoordinator[RatesData]):
             dict(self._saved.sections),
             dict(self._saved.confirmed),
             dict(self._saved.gas_periods),
+            {name: dict(rates) for name, rates in self._saved.observed.items()},
         )
         today = self.now().date()
         problems, pdf_url = await self._async_read_page(data)
 
-        # The PDF has the heat content, and the gas rate if the page doesn't.
-        if not data.gas_is_current(today) or any(
-            period["heat_content"] is None and period["end"] >= today.isoformat()
-            for period in data.gas_periods.values()
+        # The PDF has the heat content, past gas rates, and the current one if the
+        # page doesn't.
+        if (
+            not data.gas_is_current(today)
+            or len(data.gas_periods) < 12
+            or any(
+                period["heat_content"] is None and period["end"] >= today.isoformat()
+                for period in data.gas_periods.values()
+            )
         ):
             problems |= await self._async_read_gas_schedule(data, pdf_url)
         data.drop_old_gas_periods(today)
@@ -154,6 +180,15 @@ class RatesCoordinator(DataUpdateCoordinator[RatesData]):
         )
         if gas := sections.pop("gas", None):
             data.add_gas_period(gas)
+        for name, rates in sections.items():
+            read = data.confirmed.get(name)
+            record_rates(
+                data.observed,
+                name,
+                rates,
+                self.now().date(),
+                datetime.fromisoformat(read).date() if read else None,
+            )
         data.sections |= sections
         data.confirmed |= dict.fromkeys(sections, self.now().isoformat())
         return problems, pdf_url

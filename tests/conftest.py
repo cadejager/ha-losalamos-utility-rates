@@ -36,7 +36,7 @@ class County:
         """Serve the current documents."""
         self.mocker.clear_requests()
         self.mocker.get(RATES_URL, text=self.page, status=page_status)
-        for version in (39, 40):
+        for version in (30, 39, 40):
             self.mocker.get(
                 "https://www.losalamosnm.gov" + PDF_PATH.format(version),
                 content=self.pdf,

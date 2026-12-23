@@ -1,0 +1,11 @@
+get_tariffs:
+  fields:
+    commodity:
+      selector:
+        select:
+          translation_key: commodity
+          options:
+            - electric
+            - gas
+            - water
+            - sewer
