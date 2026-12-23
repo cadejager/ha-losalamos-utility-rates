@@ -1,0 +1,13 @@
+{
+  "domain": "losalamos_utility_rates",
+  "name": "Los Alamos Utility Rates",
+  "codeowners": ["@cadejager"],
+  "config_flow": true,
+  "documentation": "https://github.com/cadejager/ha-losalamos-utility-rates",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/cadejager/ha-losalamos-utility-rates/issues",
+  "requirements": ["pypdf>=6.0.0"],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
