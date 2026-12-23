@@ -1,0 +1,69 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Los Alamos Utility Rates",
+        "data": {
+          "location": "Location",
+          "include_taxes": "Include taxes in prices",
+          "water_usage_entity": "Water used this month"
+        },
+        "data_description": {
+          "location": "Sets the elevation factor used to turn metered gas volume into therms.",
+          "include_taxes": "Adds gross receipts tax, so that costs match your bill.",
+          "water_usage_entity": "Picks the summer price tier (May to September). Choose a sensor that starts again from zero each month, such as a utility meter helper, not the meter's running total. Without one, the first tier is used."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Los Alamos Utility Rates",
+        "data": {
+          "location": "Location",
+          "include_taxes": "Include taxes in prices",
+          "water_usage_entity": "Water used this month"
+        },
+        "data_description": {
+          "location": "Sets the elevation factor used to turn metered gas volume into therms.",
+          "include_taxes": "Adds gross receipts tax, so that costs match your bill.",
+          "water_usage_entity": "Picks the summer price tier (May to September). Choose a sensor that starts again from zero each month, such as a utility meter helper, not the meter's running total. Without one, the first tier is used."
+        }
+      }
+    }
+  },
+  "selector": {
+    "location": {
+      "options": {
+        "los_alamos": "Los Alamos",
+        "white_rock": "White Rock"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "gas_price": {
+        "name": "Gas price"
+      },
+      "gas_price_by_volume": {
+        "name": "Gas price by volume"
+      },
+      "electric_price": {
+        "name": "Electric price"
+      },
+      "water_price": {
+        "name": "Water price"
+      },
+      "sewer_charge": {
+        "name": "Sewer charge"
+      }
+    }
+  },
+  "issues": {
+    "rates_out_of_date": {
+      "title": "Los Alamos utility rates are out of date",
+      "description": "These rates could not be read from the county's website, or are no longer current: {sections}. The last known prices stay in use where there are any.\n\nThe website may be down, or its layout may have changed. Compare the prices with the county's page, and check for an update to this integration. The log has the details."
+    }
+  }
+}
